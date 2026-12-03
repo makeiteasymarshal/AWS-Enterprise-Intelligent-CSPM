@@ -1,0 +1,10 @@
+{
+  "enabled": false,
+  "minimum_score": 70,
+  "allowed_resource_types": [
+    "AwsEc2SecurityGroup"
+  ],
+  "approval_required": true,
+  "dry_run": true,
+  "notes": "Example only. Disabled by default. Do not enable live remediation with this starter policy."
+}
