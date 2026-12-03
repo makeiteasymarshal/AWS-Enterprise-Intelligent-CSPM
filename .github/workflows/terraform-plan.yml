@@ -1,0 +1,24 @@
+name: Terraform Plan (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Lab only
+        required: true
+        default: lab
+        type: choice
+        options: [lab]
+permissions:
+  contents: read
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.8.5'
+      - run: terraform -chdir=infrastructure/lab init -backend=false
+      - run: terraform -chdir=infrastructure/lab validate
+      - run: terraform -chdir=infrastructure/lab plan -input=false
