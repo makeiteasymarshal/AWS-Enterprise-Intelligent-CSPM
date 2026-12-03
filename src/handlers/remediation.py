@@ -25,7 +25,6 @@ def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
         "mutated": False,
     }
     if not dry_run:
-        # Intentionally fail closed until an independently reviewed executor is implemented.
         raise RuntimeError("Live remediation is not implemented; DRY_RUN must remain true")
     logger.info("Remediation proposal: %s", json.dumps(proposal, sort_keys=True))
     return proposal

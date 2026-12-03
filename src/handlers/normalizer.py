@@ -18,13 +18,16 @@ def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
         message_id = str(record.get("messageId", "unknown"))
         try:
             body = json.loads(record.get("body", "{}"))
-            # EventBridge may wrap ASFF in detail; direct ASFF is also accepted.
-            finding = body.get("detail", {}).get("findings", [body])
-            for item in finding:
+            detail = body.get("detail", {})
+            findings = detail.get("findings") if isinstance(detail, dict) else None
+            items = findings if isinstance(findings, list) else [body]
+            for item in items:
+                if not isinstance(item, dict):
+                    raise ValueError("Finding payload must be an object")
                 normalized.append(normalize_asff(item))
         except (ValueError, TypeError, AttributeError, KeyError):
             logger.exception("Unable to normalize message_id=%s", message_id)
             failures.append({"itemIdentifier": message_id})
     logger.info("Normalized %d finding(s); failures=%d", len(normalized), len(failures))
-    # Production wiring should publish normalized records to a durable downstream queue.
+    # Wire durable downstream publishing before using this handler in production.
     return {"normalized": normalized, "batchItemFailures": failures}

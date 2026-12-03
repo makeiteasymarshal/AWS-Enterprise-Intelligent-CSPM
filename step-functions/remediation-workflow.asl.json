@@ -1,0 +1,49 @@
+{
+  "Comment": "Approval-gated remediation orchestration skeleton; execution remains dry-run.",
+  "StartAt": "EvaluateRequest",
+  "States": {
+    "EvaluateRequest": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.policy_decision",
+          "StringEquals": "PROPOSE",
+          "Next": "RequireApproval"
+        }
+      ],
+      "Default": "ManualReview"
+    },
+    "RequireApproval": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.approval_status",
+          "StringEquals": "APPROVED",
+          "Next": "DryRunRemediation"
+        }
+      ],
+      "Default": "ManualReview"
+    },
+    "DryRunRemediation": {
+      "Type": "Pass",
+      "Result": {
+        "status": "DRY_RUN_ONLY",
+        "mutated": false
+      },
+      "ResultPath": "$.remediation_result",
+      "Next": "Complete"
+    },
+    "ManualReview": {
+      "Type": "Pass",
+      "Result": {
+        "status": "MANUAL_REVIEW_REQUIRED",
+        "mutated": false
+      },
+      "ResultPath": "$.remediation_result",
+      "Next": "Complete"
+    },
+    "Complete": {
+      "Type": "Succeed"
+    }
+  }
+}
