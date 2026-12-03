@@ -1,0 +1,19 @@
+[project]
+name = "aws-enterprise-intelligent-cspm"
+version = "0.1.0"
+description = "AWS CSPM finding normalization, risk evaluation and guarded self-healing"
+requires-python = ">=3.12"
+dependencies = ["boto3>=1.34,<2.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
